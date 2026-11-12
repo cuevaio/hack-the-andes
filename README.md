@@ -300,6 +300,19 @@ window.
 
 ## Verification
 
+Run the certificate checks on their own when changing issuance, downloads, or
+email delivery:
+
+```sh
+bun test apps/web/lib/certificates/certificates.test.ts apps/web/lib/certificates/email.test.ts apps/cli/test/certificate.test.ts scripts/send-participation-certificates.test.ts
+```
+
+The issuance test uses a disposable PGlite database and checks both PDF and PNG
+downloads. Set `CERTIFICATE_TEST_OUTPUT` to a temporary directory to inspect the
+generated samples locally.
+
+Run the full checks before a release:
+
 ```sh
 bun test
 bun run lint
