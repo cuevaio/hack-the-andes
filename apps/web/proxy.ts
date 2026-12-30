@@ -81,6 +81,20 @@ export default async function proxy(...args: Parameters<typeof clerk>) {
     if (retryAfter !== undefined)
       return requestRejection(request, 429, retryAfter);
     if (!mutationOriginAllowed(request)) return requestRejection(request, 403);
+    const path = request.nextUrl.pathname;
+    if (
+      !process.env.NEW_DATABASE_URL &&
+      /^\/(?:api(?!\/health$)|admin|auth|badge|certificate|judging|projects|sign-in|sign-up|teams|tracks|welcome)(?:\/|$)|^\/challenges\/.+/.test(
+        path,
+      )
+    ) {
+      const message = "Hack the Andes ha finalizado.";
+      const options = { status: 410, headers: { "cache-control": "no-store" } };
+      if (path.startsWith("/api/")) {
+        return NextResponse.json({ ok: false, error: message }, options);
+      }
+      return new NextResponse(message, options);
+    }
     const sharedRejection = await limitSharedRequest(request);
     if (sharedRejection) return sharedRejection;
   }

@@ -23,7 +23,7 @@ interface ReconcileServiceEnvironmentOptions {
   readonly application: ApplicationEnvironment;
   readonly applications: ApplicationEnvironment[];
   readonly fetch: Fetch;
-  readonly additionalEnvironment?: Record<string, string>;
+  readonly additionalEnvironment?: Record<string, string | null>;
 }
 
 interface ReconcileServiceEnvironmentResult {
@@ -59,16 +59,17 @@ const environmentAssignments = (source: string): EnvironmentAssignment[] => {
 
 const reconciledEnvironment = (
   source: string,
-  desired: Record<string, string>,
+  desired: Record<string, string | null>,
 ): { environment: string; changedNames: string[] } => {
   let environment = source;
   const changedNames: string[] = [];
   for (const [name, value] of Object.entries(desired)) {
-    const assignment = `${name}=${JSON.stringify(value)}`;
+    const assignment = value === null ? "" : `${name}=${JSON.stringify(value)}`;
     const matches = environmentAssignments(environment).filter(
       (candidate) => candidate.name === name,
     );
     const currentAssignment = matches[0];
+    if (value === null && !currentAssignment) continue;
     if (
       matches.length === 1 &&
       currentAssignment &&

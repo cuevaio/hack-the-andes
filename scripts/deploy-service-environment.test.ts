@@ -24,7 +24,7 @@ const applications: ApplicationEnvironment[] = [
 ];
 
 describe("Dokploy service environment reconciliation", () => {
-  test("installs shared limiter credentials while preserving other runtime settings", async () => {
+  test("removes all database credentials while preserving other runtime settings", async () => {
     let saved: unknown;
     const result = await reconcileServiceEnvironment({
       serverUrl: "https://vps.example",
@@ -34,13 +34,14 @@ describe("Dokploy service environment reconciliation", () => {
       application: website,
       applications,
       additionalEnvironment: {
+        NEW_DATABASE_URL: null,
         RATE_LIMIT_SERVICE_URL: "https://limiter.example",
         RATE_LIMIT_SERVICE_TOKEN: "local-test-secret",
       },
       fetch: async (input, init) => {
         if (String(input).includes("application.one"))
           return Response.json({
-            env: 'NEW_DATABASE_URL="preserved"\nCHALLENGE_ENGINE_URL="https://engine.hacktheandes.com"',
+            env: 'NEW_DATABASE_URL="old"\nexport NEW_DATABASE_URL=other\nCHALLENGE_ENGINE_URL="https://engine.hacktheandes.com"',
             buildArgs: "existing",
             createEnvFile: true,
           });
@@ -49,6 +50,7 @@ describe("Dokploy service environment reconciliation", () => {
       },
     });
     expect(result.changedNames).toEqual([
+      "NEW_DATABASE_URL",
       "RATE_LIMIT_SERVICE_URL",
       "RATE_LIMIT_SERVICE_TOKEN",
     ]);
@@ -60,7 +62,10 @@ describe("Dokploy service environment reconciliation", () => {
       typeof saved.env !== "string"
     )
       throw new Error("Missing saved environment");
-    expect(saved.env).toContain('NEW_DATABASE_URL="preserved"');
+    expect(saved.env).not.toContain("NEW_DATABASE_URL");
+    expect(saved.env).toContain(
+      'CHALLENGE_ENGINE_URL="https://engine.hacktheandes.com"',
+    );
     expect(saved.env).toContain('RATE_LIMIT_SERVICE_TOKEN="local-test-secret"');
   });
   test("replaces a stale service URL without changing secrets", async () => {

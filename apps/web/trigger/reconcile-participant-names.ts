@@ -5,7 +5,6 @@ import { reconcileParticipantNames } from "../lib/registration/name-sync";
 
 export const reconcileNames = schedules.task({
   id: "reconcile-participant-names",
-  cron: "* * * * *",
   queue: { concurrencyLimit: 1 },
   maxDuration: 300,
   run: async () => {

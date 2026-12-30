@@ -1,5 +1,9 @@
 # Production deployment
 
+The event is archived. Website deployments remove `NEW_DATABASE_URL` from
+Dokploy. Keep the Trigger.dev `reconcile-participant-names` schedule disabled.
+The migration and synchronization instructions below are historical only.
+
 The public website and private challenge engine run as separate Dokploy projects on `vps.cueva.io`. GitHub Actions builds SHA-addressable GHCR images from each repository; Dokploy pulls those images and serves them through Let's Encrypt domains.
 
 The public application uses `hacktheandes.com`; the private challenge API uses `engine.hacktheandes.com`.
@@ -38,7 +42,6 @@ Migration `0026_fuzzy_rage.sql` moves the latest nonblank legal name from accept
 
 Deploy the Trigger tasks with `bun --filter @chofex/web trigger:deploy` and configure `NEW_DATABASE_URL` and `CLERK_SECRET_KEY` in that Trigger environment. The `reconcile-participant-names` task runs every minute. It sends saved public names to Clerk, retries failures after five minutes, and checks synchronized names hourly for drift. Each run processes up to 100 participants. The web request saves names without waiting for Clerk or Trigger.
 
-After deployment, confirm that the schedule is active in Trigger and that a public-name edit appears in Clerk. The participant's legal name must remain unchanged after a badge-name edit.
 
 ## Challenge 4 admin early access
 

@@ -9,6 +9,7 @@ export const GET = (): Response => {
     {
       ok: ready,
       service: "hack-the-andes-web",
+      archived: !process.env.NEW_DATABASE_URL,
       revision: process.env.APP_REVISION ?? "development",
       requestLimits: sharedLimitsConfigured ? "shared" : "local",
     },

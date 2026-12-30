@@ -35,8 +35,9 @@ const run = async (): Promise<void> => {
     ),
     `application named ${applicationName}`,
   );
-  const additionalEnvironment: Record<string, string> = {};
+  const additionalEnvironment: Record<string, string | null> = {};
   if (applicationName === "Website") {
+    additionalEnvironment.NEW_DATABASE_URL = null;
     for (const name of ["RATE_LIMIT_SERVICE_URL", "RATE_LIMIT_SERVICE_TOKEN"]) {
       additionalEnvironment[name] = requiredEnvironmentValue(name);
     }
